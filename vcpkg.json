@@ -26,17 +26,19 @@
           "name": "qtbase",
           "features": [
             "shared-mime-info"
-          ]      
+          ]
         },
         "qtdeclarative",
+        "qthttpserver",
         {
           "name": "qtmultimedia",
           "features": [
             "qml"
-          ]      
+          ]
         },
         "qtsvg",
         "qttranslations",
+        "qtwebsockets",
         "qtkeychain-qt6"
       ]
     }
