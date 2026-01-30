@@ -540,6 +540,19 @@ if(VCPKG_CROSSCOMPILING)
     vcpkg_replace_string("${CURRENT_PACKAGES_DIR}/share/Qt6/Qt6Dependencies.cmake" "${CURRENT_HOST_INSTALLED_DIR}" "\${CMAKE_CURRENT_LIST_DIR}/../../../${HOST_TRIPLET}")
 endif()
 
+# Ensure PCRE2 is properly found when Qt6Core is used in try_compile contexts.
+# Qt6Core depends on PCRE2::16BIT, but this target may not be available if PCRE2
+# isn't explicitly found before Qt6Core targets are used.
+set(_qt6core_deps_file "${CURRENT_PACKAGES_DIR}/share/Qt6Core/Qt6CoreDependencies.cmake")
+if(EXISTS "${_qt6core_deps_file}")
+    file(READ "${_qt6core_deps_file}" _qt6core_deps_content)
+    if(NOT _qt6core_deps_content MATCHES "find_dependency\\(PCRE2")
+        # Add find_dependency(PCRE2) at the beginning of the file
+        string(PREPEND _qt6core_deps_content "include(CMakeFindDependencyMacro)\nfind_dependency(PCRE2 CONFIG)\n\n")
+        file(WRITE "${_qt6core_deps_file}" "${_qt6core_deps_content}")
+    endif()
+endif()
+
 function(remove_original_cmake_path file)
     file(READ "${file}" _contents)
     string(REGEX REPLACE "original_cmake_path=[^\n]*" "original_cmake_path=''" _contents "${_contents}")
